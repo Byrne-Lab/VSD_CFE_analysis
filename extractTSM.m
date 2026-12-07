@@ -277,6 +277,7 @@ if any(diff(light)==-1)
     end
 end
 
+
 % Normalize data
 % baseline = repmat(baseline,[zsize 1]);
 % data = (data - baseline)./baseline;

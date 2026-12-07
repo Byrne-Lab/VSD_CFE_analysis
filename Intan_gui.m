@@ -842,6 +842,7 @@ sr = diff(vtm(1:2));
 if itm(1)>10
 	itm = itm - itm(1);% chunked recordings start time base when previous recording ended. This zeros that.
 end
+
 if nargin<5
 	vtmo = min(itm):sr:max(itm);
 	prsz = length(min(itm):sr:min(vtm)-sr);
@@ -851,6 +852,9 @@ if nargin<5
     	vtmo = vtmo(1:size(vsdpre,2));
 	end
 	vsd = interp1(vtmo, vsdpre', itm);
+    vsdnan = isnan(vsd(:,1));
+    nanidx = find(isnan(vsd(:,1)),1,'first');
+    vsd(vsdnan,:) = repmat(vsd(nanidx-1,:),[sum(vsdnan) 1]);
 	vsd = vsd';
 	data = [intan ; vsd];
 	itmo = itm;
