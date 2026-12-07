@@ -3097,7 +3097,9 @@ npoints = str2double(get(findobj('Tag','Spline_reg','Style','edit'),'String'));
 zerop = find(props.tm>0,1);
 nonan = find(~isnan(props.data(end,:)),1,'last');
 x = round(logspace(log10(zerop),log10(nonan),npoints));
-x = [x , nonan-1500];
+x(props.tm(x)>max(props.tm)-1) = [];
+buf = round(diff(props.tm(1:2))^-1);
+x = [x , nonan-buf];
 if diff(x(end-1:end))<length(props.tm)/50
     x(end) = [];
 end
