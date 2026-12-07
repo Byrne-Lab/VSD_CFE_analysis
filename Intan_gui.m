@@ -14,6 +14,7 @@ scolor = [0.7 0.7 0.7];
 hcolor = [1 1 1];
 tcolor = [0 0 0]; 
 if nargin==2
+% 
     switch style
         case 'dark'
             bcolor = [0.3 0.3 0.3];
@@ -48,6 +49,7 @@ for r=1:length(recent)
     rm(r) = uimenu(mi(2),'Text',recent{r},'Callback',@openrecent);
 end
 
+mi(3) = uimenu(m,'Text','Load multiple','Callback',@load_multiple,'Enable','on','Tag','kframe');
 mi(3) = uimenu(m,'Text','Generate Tiffs','Callback',@all_kframe,'Enable','on','Tag','kframe');
 mi(4) = uimenu(m,'Text','Average Image','Callback',@avgtsm,'Enable','on');
 mi(5) = uimenu(m,'Text','Save','Callback',@saveit,'Enable','off','Tag','savem');
@@ -207,6 +209,25 @@ scstyle.color = 'red';
 guidata(fig,struct('show',[],'hide',[],'info',[],'appfile',appfile,'mi',mi,'mn',m,'scstyle',scstyle,...
                  'intan_tag',intan_tag,'axpanel',axpanel,'chpanel',chpanel,'cmpanel',cmpanel,'inpanel',inpanel,'ropanel',ropanel,'figsize',figsize))
 
+function load_multiple(hObject,eventdata)
+[fnames, fpath] = uigetfile('*.tsm',"MultiSelect",'on');
+mfiles = join([repelem({fpath},length(fnames))' fnames'],'');
+mfiles = cellfun(@(x) strrep(x,'.tsm','_frame.tif'),mfiles,'UniformOutput',false);
+for i=1:length(mfiles)
+    f2 = loadapp(hObject,eventdata);
+    button = findobj(f2,'String','Browse','Tag','tiffn');
+    getvsdfile(button,eventdata,mfiles{i});
+    openb = findobj('String','Open');
+    loadall(openb,eventdata) 
+    saveit(hObject,eventdata,mfiles{i})
+    disp('>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>')
+    disp('>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>')
+    disp(['      loaded ' num2str(i) ' of ' num2str(length(mfiles)) '       '])
+    disp('>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>')
+    disp('>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>')
+end
+disp('completely loaded and saved all selected files')
+disp('----------------------------------------------')
 
 function all_kframe(hObject,eventdata)
 [fnames, fpath] = uigetfile('*.tsm',"MultiSelect",'on');
@@ -1250,14 +1271,19 @@ else
     set(fph, 'String','found', 'ForegroundColor','k')
 end
 
-function getvsdfile(hObject,eventdata)
+function getvsdfile(hObject,eventdata,mfile)
 vsdprops = guidata(hObject);
 multsel = 'off';
 if strcmp(hObject.Tag,'rhsfn')
     multsel = 'on';
 end
 
-[file, path, id] = uigetfile(['C:\Users\cneveu\Desktop\Data\*.' hObject.Tag(1:end-2)],'Select file','MultiSelect',multsel);
+if nargin<3
+    [file, path, id] = uigetfile(['C:\Users\cneveu\Desktop\Data\*.' hObject.Tag(1:end-2)],'Select file','MultiSelect',multsel);
+else
+    [path,file,ext] = fileparts(mfile);
+    file = [file,ext];
+end
 
 if ~isa(file,'cell') && ~any(file);return;end
 if isa(file,'cell')
@@ -5664,13 +5690,19 @@ props = guidata(hObject);
 props.notes.(hObject.Tag) = hObject.String;
 guidata(hObject,props)
 
-function saveit(hObject,eventdata)
+function saveit(hObject,eventdata,mfile)
 props = guidata(hObject);
 
 fidx = find(props.files(:,2)~="",1,'first');
 nn = regexprep(props.files{fidx,2},'.(tif|mat|det|rhs|tsm|xlsx)','.mat');
 
-[file,path,indx] = uiputfile(nn);
+if nargin<3
+    [file,path,indx] = uiputfile(nn);
+else
+    [path,file,ext] = fileparts(mfile);
+    file = [file,ext];
+    file = replace(file,'frame.tif','filtered.mat');
+end
 
 if ~isempty(props.files{1,2})
 	[~,fnm] = fileparts(props.files{1,2});
