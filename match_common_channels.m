@@ -9,6 +9,21 @@ for i=1:length(file)
     filenm = fullfile(location, file{i});
     props = load(filenm);
     idx = props.props.showidx;
+    
+    tch = length(props.props.ch);
+    
+    if length(idx)>tch-8
+        warning('please see warning')
+        answer = questdlg([filenm ' has ' num2str(length(idx)) ' channels of ' num2str(tch) ' shown.'], ...
+                        'Do you want to continue?',...
+                        'Continue', 'Cancel', 'Continue');
+        switch answer
+            case 'Continue'
+            case {'Cancel',''}
+                return;
+        end
+    end
+
     channels = [channels, idx];
     disp(filenm)
 end
@@ -38,6 +53,6 @@ for i=1:length(file)
     props.hidelist = props.ch(props.hideidx);
 
     save(filenm,'props')
-    
+
     disp(filenm)
 end
